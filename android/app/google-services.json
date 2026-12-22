@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "175645264094",
+    "project_id": "thooba-833ac",
+    "storage_bucket": "thooba-833ac.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:175645264094:android:4f2328bfd7861d26971a4f",
+        "android_client_info": {
+          "package_name": "com.nafix.nafo"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDBOuuU9X6uFCi2uvLm6FiAH48ryIL9X7s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

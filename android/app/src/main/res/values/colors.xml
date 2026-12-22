@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand_red">#810D00</color>
+    <!-- Accent of the status-bar notification icon -->
+    <color name="notify_gold">#B8860B</color>
+</resources>

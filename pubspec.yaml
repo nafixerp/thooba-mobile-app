@@ -1,0 +1,53 @@
+name: thooba_gold
+description: "Thooba Gold & Diamonds customer and agent app."
+publish_to: 'none'
+
+version: 1.0.2+4
+
+environment:
+  sdk: ^3.11.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+  # Networking
+  dio: ^5.7.0
+
+  # Local persistence: API base URL, auth token, remembered login
+  shared_preferences: ^2.3.3
+
+  # State management
+  provider: ^6.1.2
+
+  # Payments
+  razorpay_flutter: ^1.3.7
+
+  # GPay / UPI screenshot upload + profile photo
+  image_picker: ^1.1.2
+
+  # Banners, offer posters, product images
+  cached_network_image: ^3.4.1
+
+  # Currency and date formatting
+  intl: ^0.19.0
+
+  # UPI deep links, tel:, whatsapp, store page
+  url_launcher: ^6.3.1
+  webview_flutter: ^4.14.1
+  flutter_local_notifications: ^22.3.3
+  firebase_core: ^5.1.0
+  firebase_messaging: ^17.0.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
