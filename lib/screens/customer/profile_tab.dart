@@ -207,10 +207,87 @@ class ProfileTab extends StatelessWidget {
             () => _confirmLogout(context, session),
             danger: true,
           ),
+          _tile(
+            context,
+            Icons.delete_forever_outlined,
+            'Delete account',
+            null,
+            () => _requestAccountDeletion(context, c),
+            danger: true,
+          ),
         ],
       ),
     );
   }
+
+  static const _deletionEmail = 'thoobajewellery916@gmail.com';
+  static final _deletionPage = Uri.parse(
+    'https://thoobajewellerry.in/thooba/delete-account',
+  );
+
+  /// Starts an account deletion request from inside the app, as App Store
+  /// rules require. The shop confirms it with the customer and deletes the
+  /// account within 30 days (see the deletion page for details).
+  Future<void> _requestAccountDeletion(
+    BuildContext context,
+    m.Customer c,
+  ) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete account'),
+        content: const Text(
+          'This sends us a request to permanently delete your account and '
+          'personal data. We confirm it with you by phone or OTP and delete '
+          'the account within 30 days. Records we must keep by law (payments, '
+          'invoices) are kept only for that period.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => launchUrl(
+              _deletionPage,
+              mode: LaunchMode.externalApplication,
+            ),
+            child: const Text('Details'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Request deletion'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+
+    final mail = Uri(
+      scheme: 'mailto',
+      path: _deletionEmail,
+      query: _encodeQuery({
+        'subject': 'Delete my account',
+        'body':
+            'Please delete my Thooba account.\n\n'
+            'Name: ${c.name}\n'
+            'Registered mobile: ${c.phone}\n'
+            'Customer no: ${c.regNo}\n',
+      }),
+    );
+    final sent = await launchUrl(mail).catchError((_) => false);
+    if (!sent) {
+      await launchUrl(_deletionPage, mode: LaunchMode.externalApplication);
+    }
+  }
+
+  static String _encodeQuery(Map<String, String> params) => params.entries
+      .map(
+        (e) =>
+            '${Uri.encodeComponent(e.key)}=${Uri.encodeComponent(e.value)}',
+      )
+      .join('&');
 
   Widget _tile(
     BuildContext context,
