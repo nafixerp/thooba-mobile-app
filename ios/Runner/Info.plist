@@ -34,7 +34,7 @@
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Thooba Jewellery saves payment receipts to your photo library when you ask it to.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>NAFO does not record audio; this is only required by the media picker.</string>
+	<string>Thooba Jewellery does not record audio; this is only required by the media picker.</string>
 
 	<!-- url_launcher: opening a UPI app, dialling the branch, WhatsApp support -->
 	<key>LSApplicationQueriesSchemes</key>

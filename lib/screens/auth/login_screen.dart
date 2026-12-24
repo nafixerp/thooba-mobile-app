@@ -15,10 +15,10 @@ import 'register_screen.dart';
 
 /// One login screen for everybody.
 ///
-/// There is no separate "Agent Login" button. The single identifier field
-/// decides: a 10-digit mobile number is a customer, anything containing a
-/// letter (an agent code like AGT00001, or a username) switches the form into
-/// agent mode and asks only for the password.
+/// There is no separate "Agent Login" button. An agent code like AGT00001
+/// goes straight to agent login. Anything else (a mobile number, an account
+/// number) is tried as a customer first and, if no customer matches, as an
+/// agent, so agents can also sign in with their mobile number.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -94,23 +94,33 @@ class _LoginScreenState extends State<LoginScreen> {
 
     try {
       if (_isAgent) {
-        final res = await Api.agent.login(
-          username: _value,
-          branchId: _branchId,
-          password: _password.text,
-        );
-        await Prefs.instance.setString(Prefs.kSavedLogin, _value);
-        if (!mounted) return;
-        await context.read<Session>().signInAgent(res.token, res.agent);
+        await _loginAgent();
       } else {
-        final res = await Api.auth.login(
-          loginId: _value,
-          branchId: _branchId,
-          password: _password.text,
-        );
-        await Prefs.instance.setString(Prefs.kSavedLogin, _value);
-        if (!mounted) return;
-        await context.read<Session>().signInCustomer(res.token, res.customer);
+        try {
+          final res = await Api.auth.login(
+            loginId: _value,
+            branchId: _branchId,
+            password: _password.text,
+          );
+          await Prefs.instance.setString(Prefs.kSavedLogin, _value);
+          if (!mounted) return;
+          await context.read<Session>().signInCustomer(
+            res.token,
+            res.customer,
+          );
+        } on ApiException catch (customerError) {
+          // Not a customer login. The same ID may be an agent's mobile
+          // number or agent code, so try that before giving up; if it is
+          // not an agent either, show the customer error.
+          if (!customerError.isUnauthorized && customerError.statusCode != 404) {
+            rethrow;
+          }
+          try {
+            await _loginAgent();
+          } on ApiException {
+            throw customerError;
+          }
+        }
       }
 
       if (!mounted) return;
@@ -128,6 +138,18 @@ class _LoginScreenState extends State<LoginScreen> {
       setState(() => _busy = false);
       showSnack(context, e.toString(), error: true);
     }
+  }
+
+  /// Agents sign in with their agent code or their mobile number.
+  Future<void> _loginAgent() async {
+    final res = await Api.agent.login(
+      username: _value,
+      branchId: _branchId,
+      password: _password.text,
+    );
+    await Prefs.instance.setString(Prefs.kSavedLogin, _value);
+    if (!mounted) return;
+    await context.read<Session>().signInAgent(res.token, res.agent);
   }
 
   Future<void> _sendOtp() async {
